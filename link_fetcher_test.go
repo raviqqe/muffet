@@ -176,8 +176,10 @@ func TestLinkFetcherFetchWithTopFragment(t *testing.T) {
 		),
 	)
 
-	for _, fr := range []string{"top", "Top", "TOP"} {
-		_, _, err := f.Fetch(s + "#" + fr)
+	for _, fr := range []string{"top", "Top", "TOP", "%74op"} {
+		sc, p, err := f.Fetch(s + "#" + fr)
+		assert.Equal(t, 200, sc)
+		assert.NotNil(t, p)
 		assert.Nil(t, err)
 	}
 
