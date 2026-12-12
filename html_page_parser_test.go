@@ -178,6 +178,28 @@ func TestHtmlPageParserIgnoreBaseTagInTemplate(t *testing.T) {
 	assert.Equal(t, map[string]error{"http://foo.com/foo/bar": nil}, p.Links())
 }
 
+func TestHtmlPageParserIgnoreBaseTagInShadowRoot(t *testing.T) {
+	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
+		parseURL(t, "http://foo.com"),
+		HTML_MIME_TYPE,
+		[]byte(`
+			<html>
+				<body>
+					<div>
+						<template shadowrootmode="open">
+							<base href="/baz/" />
+						</template>
+					</div>
+					<base href="/foo/" />
+					<a href="bar" />
+				</body>
+			</html>
+		`),
+	)
+	assert.Nil(t, err)
+	assert.Equal(t, map[string]error{"http://foo.com/foo/bar": nil}, p.Links())
+}
+
 func TestHtmlPageParserTrimBaseHref(t *testing.T) {
 	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
 		parseURL(t, "http://foo.com"),

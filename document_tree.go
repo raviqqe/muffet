@@ -17,7 +17,7 @@ func documentTree(n *html.Node) iter.Seq[*html.Node] {
 	}
 }
 
-// shadowIncludingTree returns a node and its descendants in shadow-including tree order without template contents other than declarative shadow roots.
+// shadowIncludingTree returns the document tree of a node plus contents of declarative shadow roots.
 // https://dom.spec.whatwg.org/#concept-shadow-including-tree-order
 func shadowIncludingTree(n *html.Node) iter.Seq[*html.Node] {
 	return func(yield func(*html.Node) bool) {
@@ -43,8 +43,8 @@ func walkTree(n *html.Node, enter func(*html.Node) bool, yield func(*html.Node) 
 	return true
 }
 
-// https://html.spec.whatwg.org/multipage/scripting.html#attr-template-shadowrootmode
 func isDeclarativeShadowRoot(n *html.Node) bool {
+	// https://html.spec.whatwg.org/multipage/scripting.html#attr-template-shadowrootmode
 	switch strings.ToLower(scrape.Attr(n, "shadowrootmode")) {
 	case "open", "closed":
 		return true
