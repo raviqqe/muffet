@@ -281,6 +281,18 @@ func TestLinkFinderFindDataSchemeLinkWithSpaces(t *testing.T) {
 	assert.Len(t, ls, 0)
 }
 
+func TestLinkFinderFindLinkInTemplateInSVG(t *testing.T) {
+	b, err := url.Parse("http://foo.com")
+	assert.Nil(t, err)
+
+	n, err := html.Parse(strings.NewReader(
+		htmlWithBody(`<svg><template><a href="/foo"></a></template></svg>`)),
+	)
+	assert.Nil(t, err)
+
+	assert.Equal(t, map[string]error{"http://foo.com/foo": nil}, newTestLinkFinder().Find(n, b))
+}
+
 func TestLinkFinderIgnoreMetaTags(t *testing.T) {
 	b, err := url.Parse("http://foo.com")
 	assert.Nil(t, err)
@@ -323,6 +335,30 @@ func TestLinkFinderIgnorePreconnect(t *testing.T) {
 		assert.Equal(t, c.linkCount, s)
 		assert.Equal(t, 0, e)
 	}
+}
+
+func TestLinkFinderIgnoreLinkInTemplate(t *testing.T) {
+	b, err := url.Parse("http://foo.com")
+	assert.Nil(t, err)
+
+	n, err := html.Parse(strings.NewReader(
+		htmlWithBody(`<template><div><a href="/foo"></a></div></template><a href="/bar"></a>`)),
+	)
+	assert.Nil(t, err)
+
+	assert.Equal(t, map[string]error{"http://foo.com/bar": nil}, newTestLinkFinder().Find(n, b))
+}
+
+func TestLinkFinderIgnoreImageInTemplate(t *testing.T) {
+	b, err := url.Parse("http://foo.com")
+	assert.Nil(t, err)
+
+	n, err := html.Parse(strings.NewReader(
+		htmlWithBody(`<template><img src="/foo.png" /></template><img src="/bar.png" />`)),
+	)
+	assert.Nil(t, err)
+
+	assert.Equal(t, map[string]error{"http://foo.com/bar.png": nil}, newTestLinkFinder().Find(n, b))
 }
 
 func htmlWithBody(b string) string {

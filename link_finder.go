@@ -33,10 +33,10 @@ func newLinkFinder(f linkFilterer) linkFinder {
 func (f linkFinder) Find(n *html.Node, base *url.URL) map[string]error {
 	ls := map[string]error{}
 
-	for _, n := range scrape.FindAllNested(n, func(n *html.Node) bool {
-		_, ok := atomToAttributes[n.DataAtom]
-		return ok
-	}) {
+	for n := range documentTree(n) {
+		if _, ok := atomToAttributes[n.DataAtom]; !ok {
+			continue
+		}
 
 		// `preconnect` and `dns-prefetch` links are not HTTP resources.
 		if n.DataAtom == atom.Link {
