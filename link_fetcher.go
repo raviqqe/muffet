@@ -36,7 +36,9 @@ func (f *linkFetcher) Fetch(u string) (int, page, error) {
 	} else if p == nil || f.options.IgnoreFragments || fr == "" || strings.HasPrefix(fr, ":~:") {
 		// TODO Support text fragments.
 		return s, p, nil
-	} else if _, ok := p.Fragments()[fr]; !ok {
+	} else if _, ok := p.Fragments()[fr]; !ok && !strings.EqualFold(fr, "top") {
+		// `#top` points to the top of a page even if no element has the ID.
+		// https://html.spec.whatwg.org/multipage/browsing-the-web.html#select-the-indicated-part
 		return 0, nil, fmt.Errorf("id #%v not found", fr)
 	}
 
