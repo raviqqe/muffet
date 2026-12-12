@@ -33,7 +33,16 @@ func (p htmlPageParser) Parse(u *url.URL, typ string, body []byte) (page, error)
 
 	frs := map[string]struct{}{}
 
-	findFragments(n, frs)
+	for n := range documentTree(n) {
+		if s := scrape.Attr(n, "id"); s != "" {
+			frs[s] = struct{}{}
+		}
+
+		// https://html.spec.whatwg.org/multipage/browsing-the-web.html#find-a-potential-indicated-element
+		if s := scrape.Attr(n, "name"); s != "" && n.Namespace == "" && n.DataAtom == atom.A {
+			frs[s] = struct{}{}
+		}
+	}
 
 	base := u
 
@@ -48,44 +57,11 @@ func (p htmlPageParser) Parse(u *url.URL, typ string, body []byte) (page, error)
 	return newHtmlPage(u, frs, p.linkFinder.Find(n, base)), nil
 }
 
-func findFragments(n *html.Node, frs map[string]struct{}) {
-	if s := scrape.Attr(n, "id"); s != "" {
-		frs[s] = struct{}{}
-	}
-
-	if n.Namespace == "" {
-		switch n.DataAtom {
-		case atom.A:
-			// https://html.spec.whatwg.org/multipage/browsing-the-web.html#find-a-potential-indicated-element
-			if s := scrape.Attr(n, "name"); s != "" {
-				frs[s] = struct{}{}
-			}
-		case atom.Template:
-			return
-		}
-	}
-
-	for n := range n.ChildNodes() {
-		findFragments(n, frs)
-	}
-}
-
 func findBase(n *html.Node) (*html.Node, bool) {
-	if n.Namespace == "" {
-		switch n.DataAtom {
-		case atom.Base:
-			if slices.ContainsFunc(n.Attr, func(a html.Attribute) bool {
-				return a.Key == "href"
-			}) {
-				return n, true
-			}
-		case atom.Template:
-			return nil, false
-		}
-	}
-
-	for n := range n.ChildNodes() {
-		if n, ok := findBase(n); ok {
+	for n := range documentTree(n) {
+		if n.Namespace == "" && n.DataAtom == atom.Base && slices.ContainsFunc(n.Attr, func(a html.Attribute) bool {
+			return a.Key == "href"
+		}) {
 			return n, true
 		}
 	}
