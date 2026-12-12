@@ -3,7 +3,7 @@ package main
 import "time"
 
 const (
-	version           = "2.11.10"
+	version           = "2.11.11"
 	agentName         = "muffet"
 	concurrency       = 1024
 	tcpTimeout        = 5 * time.Second
