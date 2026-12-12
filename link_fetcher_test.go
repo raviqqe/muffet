@@ -162,6 +162,29 @@ func TestLinkFetcherFetchSkippingTextFragment(t *testing.T) {
 	assert.Nil(t, err)
 }
 
+func TestLinkFetcherFetchWithTopFragment(t *testing.T) {
+	s := "http://foo.com"
+	f := newTestLinkFetcher(
+		newFakeHttpClient(
+			func(u *url.URL) (*fakeHttpResponse, error) {
+				if u.String() != s {
+					return nil, errors.New("")
+				}
+
+				return newFakeHtmlResponse(s, ""), nil
+			},
+		),
+	)
+
+	for _, fr := range []string{"top", "Top", "TOP"} {
+		_, _, err := f.Fetch(s + "#" + fr)
+		assert.Nil(t, err)
+	}
+
+	_, _, err := f.Fetch(s + "#topic")
+	assert.Equal(t, "id #topic not found", err.Error())
+}
+
 func TestLinkFetcherFetchSitemap(t *testing.T) {
 	f := newTestLinkFetcher(
 		newFakeHttpClient(
