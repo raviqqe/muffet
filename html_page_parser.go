@@ -34,10 +34,13 @@ func (p htmlPageParser) Parse(u *url.URL, typ string, body []byte) (page, error)
 	frs := map[string]struct{}{}
 
 	scrape.FindAllNested(n, func(n *html.Node) bool {
-		for _, a := range []string{"id", "name"} {
-			if s := scrape.Attr(n, a); s != "" {
-				frs[s] = struct{}{}
-			}
+		if s := scrape.Attr(n, "id"); s != "" {
+			frs[s] = struct{}{}
+		}
+
+		// https://html.spec.whatwg.org/multipage/browsing-the-web.html#find-a-potential-indicated-element
+		if s := scrape.Attr(n, "name"); s != "" && n.Namespace == "" && n.DataAtom == atom.A {
+			frs[s] = struct{}{}
 		}
 
 		return false
