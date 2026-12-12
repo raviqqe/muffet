@@ -293,6 +293,22 @@ func TestLinkFinderFindLinkInTemplateInSVG(t *testing.T) {
 	assert.Equal(t, map[string]error{"http://foo.com/foo": nil}, newTestLinkFinder().Find(n, b))
 }
 
+func TestLinkFinderFindLinkInShadowRoot(t *testing.T) {
+	b, err := url.Parse("http://foo.com")
+	assert.Nil(t, err)
+
+	n, err := html.Parse(strings.NewReader(
+		htmlWithBody(`<div><template shadowrootmode="open"><a href="/foo"></a></template></div><a href="/bar"></a>`)),
+	)
+	assert.Nil(t, err)
+
+	assert.Equal(
+		t,
+		map[string]error{"http://foo.com/foo": nil, "http://foo.com/bar": nil},
+		newTestLinkFinder().Find(n, b),
+	)
+}
+
 func TestLinkFinderIgnoreMetaTags(t *testing.T) {
 	b, err := url.Parse("http://foo.com")
 	assert.Nil(t, err)
@@ -343,6 +359,18 @@ func TestLinkFinderIgnoreLinkInTemplate(t *testing.T) {
 
 	n, err := html.Parse(strings.NewReader(
 		htmlWithBody(`<template><div><a href="/foo"></a></div></template><a href="/bar"></a>`)),
+	)
+	assert.Nil(t, err)
+
+	assert.Equal(t, map[string]error{"http://foo.com/bar": nil}, newTestLinkFinder().Find(n, b))
+}
+
+func TestLinkFinderIgnoreLinkInTemplateWithInvalidShadowRootMode(t *testing.T) {
+	b, err := url.Parse("http://foo.com")
+	assert.Nil(t, err)
+
+	n, err := html.Parse(strings.NewReader(
+		htmlWithBody(`<div><template shadowrootmode="bogus"><a href="/foo"></a></template></div><a href="/bar"></a>`)),
 	)
 	assert.Nil(t, err)
 

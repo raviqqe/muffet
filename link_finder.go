@@ -33,7 +33,7 @@ func newLinkFinder(f linkFilterer) linkFinder {
 func (f linkFinder) Find(n *html.Node, base *url.URL) map[string]error {
 	ls := map[string]error{}
 
-	for n := range documentTree(n) {
+	for n := range shadowIncludingTree(n) {
 
 		// `preconnect` and `dns-prefetch` links are not HTTP resources.
 		if n.DataAtom == atom.Link {

@@ -384,6 +384,16 @@ func TestHtmlPageParserIgnoreNameInTemplate(t *testing.T) {
 	assert.Equal(t, map[string]struct{}{"bar": {}}, p.Fragments())
 }
 
+func TestHtmlPageParserIgnoreIDInShadowRoot(t *testing.T) {
+	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
+		parseURL(t, "http://foo.com"),
+		HTML_MIME_TYPE,
+		[]byte(`<body><div><template shadowrootmode="open"><p id="foo"></p></template></div><p id="bar"></p></body>`),
+	)
+	assert.Nil(t, err)
+	assert.Equal(t, map[string]struct{}{"bar": {}}, p.Fragments())
+}
+
 func TestHtmlPageParserParseLinks(t *testing.T) {
 	for _, ss := range [][2]string{
 		{
