@@ -178,21 +178,100 @@ func TestHtmlPageParserIgnoreBaseTagInTemplate(t *testing.T) {
 	assert.Equal(t, map[string]error{"http://foo.com/foo/bar": nil}, p.Links())
 }
 
-func TestHtmlPageParserFailToParseWithInvalidBaseTag(t *testing.T) {
-	_, err := newHtmlPageParser(newTestLinkFinder()).Parse(
+func TestHtmlPageParserTrimBaseHref(t *testing.T) {
+	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
 		parseURL(t, "http://foo.com"),
 		HTML_MIME_TYPE,
 		[]byte(`
 			<html>
-			  <head>
-					<base href=":" />
+				<head>
+					<base href=" &#9;&#10;/foo/&#10;&#9; " />
 				</head>
 				<body>
+					<a href="bar" />
 				</body>
 			</html>
 		`),
 	)
-	assert.NotNil(t, err)
+	assert.Nil(t, err)
+	assert.Equal(t, map[string]error{"http://foo.com/foo/bar": nil}, p.Links())
+}
+
+func TestHtmlPageParserResolveLinksWithInvalidBaseHref(t *testing.T) {
+	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
+		parseURL(t, "http://foo.com"),
+		HTML_MIME_TYPE,
+		[]byte(`
+			<html>
+				<head>
+					<base href="http://foo.com:port/" />
+				</head>
+				<body>
+					<a href="bar" />
+				</body>
+			</html>
+		`),
+	)
+	assert.Nil(t, err)
+	assert.Equal(t, map[string]error{"http://foo.com/bar": nil}, p.Links())
+}
+
+func TestHtmlPageParserResolveLinksWithBaseHrefAfterInvalidBaseHref(t *testing.T) {
+	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
+		parseURL(t, "http://foo.com"),
+		HTML_MIME_TYPE,
+		[]byte(`
+			<html>
+				<head>
+					<base href="http://foo.com:port/" />
+					<base href="/foo/" />
+				</head>
+				<body>
+					<a href="bar" />
+				</body>
+			</html>
+		`),
+	)
+	assert.Nil(t, err)
+	assert.Equal(t, map[string]error{"http://foo.com/bar": nil}, p.Links())
+}
+
+func TestHtmlPageParserResolveLinksWithDataSchemeBaseHref(t *testing.T) {
+	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
+		parseURL(t, "http://foo.com"),
+		HTML_MIME_TYPE,
+		[]byte(`
+			<html>
+				<head>
+					<base href="data:text/html,foo" />
+				</head>
+				<body>
+					<a href="bar" />
+				</body>
+			</html>
+		`),
+	)
+	assert.Nil(t, err)
+	assert.Equal(t, map[string]error{"http://foo.com/bar": nil}, p.Links())
+}
+
+func TestHtmlPageParserResolveLinksWithJavaScriptSchemeBaseHref(t *testing.T) {
+	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
+		parseURL(t, "http://foo.com"),
+		HTML_MIME_TYPE,
+		[]byte(`
+			<html>
+				<head>
+					<base href="javascript:void(0)" />
+				</head>
+				<body>
+					<a href="bar" />
+				</body>
+			</html>
+		`),
+	)
+	assert.Nil(t, err)
+	assert.Equal(t, map[string]error{"http://foo.com/bar": nil}, p.Links())
 }
 
 func TestHtmlPageParserParseID(t *testing.T) {
