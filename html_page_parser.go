@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"net/url"
 	"slices"
+	"strings"
 
 	"github.com/yhat/scrape"
 	"golang.org/x/net/html"
@@ -45,12 +46,10 @@ func (p htmlPageParser) Parse(u *url.URL, typ string, body []byte) (page, error)
 	base := u
 
 	if n, ok := findBase(n); ok {
-		u, err := url.Parse(scrape.Attr(n, "href"))
-		if err != nil {
-			return nil, err
+		u, err := url.Parse(strings.TrimSpace(scrape.Attr(n, "href")))
+		if err == nil && u.Scheme != "data" && u.Scheme != "javascript" {
+			base = base.ResolveReference(u)
 		}
-
-		base = base.ResolveReference(u)
 	}
 
 	return newHtmlPage(u, frs, p.linkFinder.Find(n, base)), nil
