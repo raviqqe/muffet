@@ -46,6 +46,7 @@ func (p htmlPageParser) Parse(u *url.URL, typ string, body []byte) (page, error)
 	base := u
 
 	if n, ok := findBase(n); ok {
+		// https://html.spec.whatwg.org/multipage/semantics.html#set-the-frozen-base-url
 		u, err := url.Parse(strings.TrimSpace(scrape.Attr(n, "href")))
 		if err == nil && u.Scheme != "data" && u.Scheme != "javascript" {
 			base = base.ResolveReference(u)

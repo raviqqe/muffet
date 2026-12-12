@@ -197,7 +197,7 @@ func TestHtmlPageParserTrimBaseHref(t *testing.T) {
 	assert.Equal(t, map[string]error{"http://foo.com/foo/bar": nil}, p.Links())
 }
 
-func TestHtmlPageParserIgnoreInvalidBaseHref(t *testing.T) {
+func TestHtmlPageParserResolveLinksWithInvalidBaseHref(t *testing.T) {
 	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
 		parseURL(t, "http://foo.com"),
 		HTML_MIME_TYPE,
@@ -216,14 +216,15 @@ func TestHtmlPageParserIgnoreInvalidBaseHref(t *testing.T) {
 	assert.Equal(t, map[string]error{"http://foo.com/bar": nil}, p.Links())
 }
 
-func TestHtmlPageParserIgnoreJavaScriptBaseHref(t *testing.T) {
+func TestHtmlPageParserResolveLinksWithBaseHrefAfterInvalidBaseHref(t *testing.T) {
 	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
 		parseURL(t, "http://foo.com"),
 		HTML_MIME_TYPE,
 		[]byte(`
 			<html>
 				<head>
-					<base href="javascript:void(0)" />
+					<base href="http://foo.com:port/" />
+					<base href="/foo/" />
 				</head>
 				<body>
 					<a href="bar" />
@@ -235,7 +236,7 @@ func TestHtmlPageParserIgnoreJavaScriptBaseHref(t *testing.T) {
 	assert.Equal(t, map[string]error{"http://foo.com/bar": nil}, p.Links())
 }
 
-func TestHtmlPageParserIgnoreDataBaseHref(t *testing.T) {
+func TestHtmlPageParserResolveLinksWithDataSchemeBaseHref(t *testing.T) {
 	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
 		parseURL(t, "http://foo.com"),
 		HTML_MIME_TYPE,
@@ -243,6 +244,25 @@ func TestHtmlPageParserIgnoreDataBaseHref(t *testing.T) {
 			<html>
 				<head>
 					<base href="data:text/html,foo" />
+				</head>
+				<body>
+					<a href="bar" />
+				</body>
+			</html>
+		`),
+	)
+	assert.Nil(t, err)
+	assert.Equal(t, map[string]error{"http://foo.com/bar": nil}, p.Links())
+}
+
+func TestHtmlPageParserResolveLinksWithJavaScriptSchemeBaseHref(t *testing.T) {
+	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
+		parseURL(t, "http://foo.com"),
+		HTML_MIME_TYPE,
+		[]byte(`
+			<html>
+				<head>
+					<base href="javascript:void(0)" />
 				</head>
 				<body>
 					<a href="bar" />
