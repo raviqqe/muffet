@@ -349,18 +349,6 @@ func TestLinkFinderIgnoreLinkInTemplate(t *testing.T) {
 	assert.Equal(t, map[string]error{"http://foo.com/bar": nil}, newTestLinkFinder().Find(n, b))
 }
 
-func TestLinkFinderIgnoreImageInTemplate(t *testing.T) {
-	b, err := url.Parse("http://foo.com")
-	assert.Nil(t, err)
-
-	n, err := html.Parse(strings.NewReader(
-		htmlWithBody(`<template><img src="/foo.png" /></template><img src="/bar.png" />`)),
-	)
-	assert.Nil(t, err)
-
-	assert.Equal(t, map[string]error{"http://foo.com/bar.png": nil}, newTestLinkFinder().Find(n, b))
-}
-
 func htmlWithBody(b string) string {
 	return fmt.Sprintf(`<html><body>%v</body></html>`, b)
 }

@@ -34,9 +34,6 @@ func (f linkFinder) Find(n *html.Node, base *url.URL) map[string]error {
 	ls := map[string]error{}
 
 	for n := range documentTree(n) {
-		if _, ok := atomToAttributes[n.DataAtom]; !ok {
-			continue
-		}
 
 		// `preconnect` and `dns-prefetch` links are not HTTP resources.
 		if n.DataAtom == atom.Link {
