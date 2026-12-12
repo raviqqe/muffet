@@ -44,11 +44,7 @@ func (p htmlPageParser) Parse(u *url.URL, typ string, body []byte) (page, error)
 
 	base := u
 
-	if n, ok := scrape.Find(n, func(n *html.Node) bool {
-		return n.DataAtom == atom.Base && slices.ContainsFunc(n.Attr, func(a html.Attribute) bool {
-			return a.Key == "href"
-		})
-	}); ok {
+	if n, ok := findBase(n); ok {
 		u, err := url.Parse(scrape.Attr(n, "href"))
 		if err != nil {
 			return nil, err
@@ -58,4 +54,27 @@ func (p htmlPageParser) Parse(u *url.URL, typ string, body []byte) (page, error)
 	}
 
 	return newHtmlPage(u, frs, p.linkFinder.Find(n, base)), nil
+}
+
+func findBase(n *html.Node) (*html.Node, bool) {
+	if n.Namespace == "" {
+		switch n.DataAtom {
+		case atom.Base:
+			if slices.ContainsFunc(n.Attr, func(a html.Attribute) bool {
+				return a.Key == "href"
+			}) {
+				return n, true
+			}
+		case atom.Template:
+			return nil, false
+		}
+	}
+
+	for n := range n.ChildNodes() {
+		if n, ok := findBase(n); ok {
+			return n, true
+		}
+	}
+
+	return nil, false
 }
