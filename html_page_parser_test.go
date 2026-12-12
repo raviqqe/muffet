@@ -304,7 +304,17 @@ func TestHtmlPageParserParseIDAndName(t *testing.T) {
 	assert.Equal(t, map[string]struct{}{"foo": {}, "bar": {}}, p.Fragments())
 }
 
-func TestHtmlPageParserIgnoreNameOfNonAnchorElement(t *testing.T) {
+func TestHtmlPageParserParseNameInForeignObject(t *testing.T) {
+	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
+		parseURL(t, "http://foo.com"),
+		HTML_MIME_TYPE,
+		[]byte(`<svg><foreignObject><a name="foo" /></foreignObject></svg>`),
+	)
+	assert.Nil(t, err)
+	assert.Equal(t, map[string]struct{}{"foo": {}}, p.Fragments())
+}
+
+func TestHtmlPageParserIgnoreNameOfNonAnchorTag(t *testing.T) {
 	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
 		parseURL(t, "http://foo.com"),
 		HTML_MIME_TYPE,
@@ -318,20 +328,20 @@ func TestHtmlPageParserIgnoreNameInSVG(t *testing.T) {
 	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
 		parseURL(t, "http://foo.com"),
 		HTML_MIME_TYPE,
-		[]byte(`<svg><a name="foo" /></svg>`),
+		[]byte(`<svg><a name="foo" /></svg><a name="bar" />`),
 	)
 	assert.Nil(t, err)
-	assert.Equal(t, map[string]struct{}{}, p.Fragments())
+	assert.Equal(t, map[string]struct{}{"bar": {}}, p.Fragments())
 }
 
-func TestHtmlPageParserParseNameInForeignObject(t *testing.T) {
+func TestHtmlPageParserIgnoreNameInMathML(t *testing.T) {
 	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
 		parseURL(t, "http://foo.com"),
 		HTML_MIME_TYPE,
-		[]byte(`<svg><foreignObject><a name="foo" /></foreignObject></svg>`),
+		[]byte(`<math><a name="foo" /></math><a name="bar" />`),
 	)
 	assert.Nil(t, err)
-	assert.Equal(t, map[string]struct{}{"foo": {}}, p.Fragments())
+	assert.Equal(t, map[string]struct{}{"bar": {}}, p.Fragments())
 }
 
 func TestHtmlPageParserParseLinks(t *testing.T) {
