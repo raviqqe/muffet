@@ -82,6 +82,19 @@ func TestHtmlPageParserResolveLinksWithBlankBaseTag(t *testing.T) {
 	assert.Equal(t, map[string]error{"http://foo.com/bar": nil}, p.Links())
 }
 
+func TestHtmlPageParserResolveLinksWithBaseHrefAfterTarget(t *testing.T) {
+	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
+		parseURL(t, "http://foo.com"),
+		HTML_MIME_TYPE,
+		[]byte(`<head><base target="_blank"><base href="/foo/"></head><body><a href="bar">bar</a></body>`),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	assert.Equal(t, map[string]error{"http://foo.com/foo/bar": nil}, p.Links())
+}
+
 func TestHtmlPageParserFailToParseWithInvalidBaseTag(t *testing.T) {
 	_, err := newHtmlPageParser(newTestLinkFinder()).Parse(
 		parseURL(t, "http://foo.com"),

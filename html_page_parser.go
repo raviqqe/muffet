@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"net/url"
+	"slices"
 
 	"github.com/yhat/scrape"
 	"golang.org/x/net/html"
@@ -44,7 +45,9 @@ func (p htmlPageParser) Parse(u *url.URL, typ string, body []byte) (page, error)
 	base := u
 
 	if n, ok := scrape.Find(n, func(n *html.Node) bool {
-		return n.DataAtom == atom.Base
+		return n.DataAtom == atom.Base && slices.ContainsFunc(n.Attr, func(a html.Attribute) bool {
+			return a.Key == "href"
+		})
 	}); ok {
 		u, err := url.Parse(scrape.Attr(n, "href"))
 		if err != nil {
