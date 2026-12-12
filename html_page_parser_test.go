@@ -95,6 +95,89 @@ func TestHtmlPageParserResolveLinksWithBaseHrefAfterTarget(t *testing.T) {
 	assert.Equal(t, map[string]error{"http://foo.com/foo/bar": nil}, p.Links())
 }
 
+func TestHtmlPageParserResolveLinksWithBaseTagInForeignObject(t *testing.T) {
+	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
+		parseURL(t, "http://foo.com"),
+		HTML_MIME_TYPE,
+		[]byte(`
+			<html>
+				<body>
+					<svg>
+						<foreignObject>
+							<base href="/foo/" />
+						</foreignObject>
+					</svg>
+					<a href="bar" />
+				</body>
+			</html>
+		`),
+	)
+	assert.Nil(t, err)
+	assert.Equal(t, map[string]error{"http://foo.com/foo/bar": nil}, p.Links())
+}
+
+func TestHtmlPageParserIgnoreBaseTagInSVG(t *testing.T) {
+	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
+		parseURL(t, "http://foo.com"),
+		HTML_MIME_TYPE,
+		[]byte(`
+			<html>
+				<body>
+					<svg>
+						<base href="/baz/" />
+					</svg>
+					<base href="/foo/" />
+					<a href="bar" />
+				</body>
+			</html>
+		`),
+	)
+	assert.Nil(t, err)
+	assert.Equal(t, map[string]error{"http://foo.com/foo/bar": nil}, p.Links())
+}
+
+func TestHtmlPageParserIgnoreBaseTagInMathML(t *testing.T) {
+	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
+		parseURL(t, "http://foo.com"),
+		HTML_MIME_TYPE,
+		[]byte(`
+			<html>
+				<body>
+					<math>
+						<base href="/baz/" />
+					</math>
+					<base href="/foo/" />
+					<a href="bar" />
+				</body>
+			</html>
+		`),
+	)
+	assert.Nil(t, err)
+	assert.Equal(t, map[string]error{"http://foo.com/foo/bar": nil}, p.Links())
+}
+
+func TestHtmlPageParserIgnoreBaseTagInTemplate(t *testing.T) {
+	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
+		parseURL(t, "http://foo.com"),
+		HTML_MIME_TYPE,
+		[]byte(`
+			<html>
+				<head>
+					<template>
+						<base href="/baz/" />
+					</template>
+					<base href="/foo/" />
+				</head>
+				<body>
+					<a href="bar" />
+				</body>
+			</html>
+		`),
+	)
+	assert.Nil(t, err)
+	assert.Equal(t, map[string]error{"http://foo.com/foo/bar": nil}, p.Links())
+}
+
 func TestHtmlPageParserFailToParseWithInvalidBaseTag(t *testing.T) {
 	_, err := newHtmlPageParser(newTestLinkFinder()).Parse(
 		parseURL(t, "http://foo.com"),
