@@ -67,6 +67,38 @@ func TestDocumentTreeSkipShadowRoot(t *testing.T) {
 	)
 }
 
+func TestDocumentTreeEnterContentPatch(t *testing.T) {
+	assert.Equal(
+		t,
+		[]string{"bar", "baz"},
+		treeIDs(t, documentTree, `<div><?marker name="foo"><template id="bar" for="foo"><p id="baz"></p></template></div>`),
+	)
+}
+
+func TestDocumentTreeEnterContentPatchWithInvalidShadowRootMode(t *testing.T) {
+	assert.Equal(
+		t,
+		[]string{"bar", "baz"},
+		treeIDs(t, documentTree, `<div><?marker name="foo"><template id="bar" for="foo" shadowrootmode="bogus"><p id="baz"></p></template></div>`),
+	)
+}
+
+func TestDocumentTreeSkipTemplateContentsWithEmptyForAttribute(t *testing.T) {
+	assert.Equal(
+		t,
+		[]string{"foo"},
+		treeIDs(t, documentTree, `<template id="foo" for=""><p id="bar"></p></template>`),
+	)
+}
+
+func TestDocumentTreeSkipShadowRootWithForAttribute(t *testing.T) {
+	assert.Equal(
+		t,
+		[]string{"bar"},
+		treeIDs(t, documentTree, `<div><?marker name="foo"><template id="bar" for="foo" shadowrootmode="open"><p id="baz"></p></template></div>`),
+	)
+}
+
 func TestDocumentTreeStopEarly(t *testing.T) {
 	n, err := html.Parse(strings.NewReader(htmlWithBody(`<div><p id="foo"></p><p id="bar"></p></div><p id="baz"></p>`)))
 	assert.Nil(t, err)
@@ -133,6 +165,30 @@ func TestShadowIncludingTreeEnterShadowRootInShadowRoot(t *testing.T) {
 			t,
 			shadowIncludingTree,
 			`<div><template id="foo" shadowrootmode="open"><div><template id="bar" shadowrootmode="open"><p id="baz"></p></template></div></template></div><p id="qux"></p>`,
+		),
+	)
+}
+
+func TestShadowIncludingTreeEnterContentPatch(t *testing.T) {
+	assert.Equal(
+		t,
+		[]string{"bar", "baz"},
+		treeIDs(
+			t,
+			shadowIncludingTree,
+			`<div><?marker name="foo"><template id="bar" for="foo"><p id="baz"></p></template></div>`,
+		),
+	)
+}
+
+func TestShadowIncludingTreeEnterShadowRootWithForAttribute(t *testing.T) {
+	assert.Equal(
+		t,
+		[]string{"bar", "baz"},
+		treeIDs(
+			t,
+			shadowIncludingTree,
+			`<div><?marker name="foo"><template id="bar" for="foo" shadowrootmode="open"><p id="baz"></p></template></div>`,
 		),
 	)
 }

@@ -309,6 +309,18 @@ func TestLinkFinderFindLinkInShadowRoot(t *testing.T) {
 	)
 }
 
+func TestLinkFinderFindLinkInContentPatch(t *testing.T) {
+	b, err := url.Parse("http://foo.com")
+	assert.Nil(t, err)
+
+	n, err := html.Parse(strings.NewReader(
+		htmlWithBody(`<div><?marker name="foo"><template for="foo"><a href="/bar"></a></template></div>`)),
+	)
+	assert.Nil(t, err)
+
+	assert.Equal(t, map[string]error{"http://foo.com/bar": nil}, newTestLinkFinder().Find(n, b))
+}
+
 func TestLinkFinderIgnoreMetaTags(t *testing.T) {
 	b, err := url.Parse("http://foo.com")
 	assert.Nil(t, err)

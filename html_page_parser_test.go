@@ -356,6 +356,16 @@ func TestHtmlPageParserParseIDInTemplateInSVG(t *testing.T) {
 	assert.Equal(t, map[string]struct{}{"foo": {}}, p.Fragments())
 }
 
+func TestHtmlPageParserParseIDInContentPatch(t *testing.T) {
+	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
+		parseURL(t, "http://foo.com"),
+		HTML_MIME_TYPE,
+		[]byte(`<div><?marker name="foo"><template for="foo"><p id="bar"></p></template></div>`),
+	)
+	assert.Nil(t, err)
+	assert.Equal(t, map[string]struct{}{"bar": {}}, p.Fragments())
+}
+
 func TestHtmlPageParserIgnoreNameOfNonAnchorTag(t *testing.T) {
 	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
 		parseURL(t, "http://foo.com"),

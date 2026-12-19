@@ -9,11 +9,12 @@ import (
 	"golang.org/x/net/html/atom"
 )
 
-// documentTree returns a node and its descendants in tree order without template contents.
+// documentTree returns a node and its descendants in tree order without template contents except content patches.
 // https://html.spec.whatwg.org/multipage/scripting.html#template-contents
+// https://html.spec.whatwg.org/multipage/scripting.html#prepare-content-patching
 func documentTree(n *html.Node) iter.Seq[*html.Node] {
 	return func(yield func(*html.Node) bool) {
-		walkTree(n, func(*html.Node) bool { return false }, yield)
+		walkTree(n, isContentPatch, yield)
 	}
 }
 
@@ -21,7 +22,9 @@ func documentTree(n *html.Node) iter.Seq[*html.Node] {
 // https://dom.spec.whatwg.org/#concept-shadow-including-tree-order
 func shadowIncludingTree(n *html.Node) iter.Seq[*html.Node] {
 	return func(yield func(*html.Node) bool) {
-		walkTree(n, isDeclarativeShadowRoot, yield)
+		walkTree(n, func(n *html.Node) bool {
+			return isDeclarativeShadowRoot(n) || isContentPatch(n)
+		}, yield)
 	}
 }
 
@@ -51,4 +54,9 @@ func isDeclarativeShadowRoot(n *html.Node) bool {
 	}
 
 	return false
+}
+
+func isContentPatch(n *html.Node) bool {
+	// https://html.spec.whatwg.org/multipage/scripting.html#attr-template-for
+	return scrape.Attr(n, "for") != "" && !isDeclarativeShadowRoot(n)
 }
