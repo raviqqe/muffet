@@ -116,6 +116,28 @@ func TestHtmlPageParserResolveLinksWithBaseTagInForeignObject(t *testing.T) {
 	assert.Equal(t, map[string]error{"http://foo.com/foo/bar": nil}, p.Links())
 }
 
+func TestHtmlPageParserResolveLinksWithBaseTagInContentPatch(t *testing.T) {
+	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
+		parseURL(t, "http://foo.com"),
+		HTML_MIME_TYPE,
+		[]byte(`
+			<html>
+				<body>
+					<div>
+						<?marker name="foo">
+					</div>
+					<template for="foo">
+						<base href="/foo/" />
+					</template>
+					<a href="bar" />
+				</body>
+			</html>
+		`),
+	)
+	assert.Nil(t, err)
+	assert.Equal(t, map[string]error{"http://foo.com/foo/bar": nil}, p.Links())
+}
+
 func TestHtmlPageParserIgnoreBaseTagInSVG(t *testing.T) {
 	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
 		parseURL(t, "http://foo.com"),
@@ -191,28 +213,6 @@ func TestHtmlPageParserIgnoreBaseTagInShadowRoot(t *testing.T) {
 						</template>
 					</div>
 					<base href="/foo/" />
-					<a href="bar" />
-				</body>
-			</html>
-		`),
-	)
-	assert.Nil(t, err)
-	assert.Equal(t, map[string]error{"http://foo.com/foo/bar": nil}, p.Links())
-}
-
-func TestHtmlPageParserResolveLinksWithBaseTagInContentPatch(t *testing.T) {
-	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
-		parseURL(t, "http://foo.com"),
-		HTML_MIME_TYPE,
-		[]byte(`
-			<html>
-				<body>
-					<div>
-						<?marker name="foo">
-					</div>
-					<template for="foo">
-						<base href="/foo/" />
-					</template>
 					<a href="bar" />
 				</body>
 			</html>
