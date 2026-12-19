@@ -25,17 +25,17 @@ func shadowIncludingTree(n *html.Node) iter.Seq[*html.Node] {
 	}
 }
 
-func walkTree(n *html.Node, enter func(*html.Node) bool, yield func(*html.Node) bool) bool {
+func walkTree(n *html.Node, enterTemplate func(*html.Node) bool, yield func(*html.Node) bool) bool {
 	if !yield(n) {
 		return false
 	}
 
-	if n.Namespace == "" && n.DataAtom == atom.Template && !enter(n) {
+	if n.Namespace == "" && n.DataAtom == atom.Template && !enterTemplate(n) {
 		return true
 	}
 
 	for n := range n.ChildNodes() {
-		if !walkTree(n, enter, yield) {
+		if !walkTree(n, enterTemplate, yield) {
 			return false
 		}
 	}
