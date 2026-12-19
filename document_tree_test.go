@@ -100,15 +100,21 @@ func TestShadowIncludingTreeEnterShadowRoot(t *testing.T) {
 }
 
 func TestShadowIncludingTreeSkipTemplateContents(t *testing.T) {
-	for _, attribute := range []string{``, `shadowrootmode=""`, `shadowrootmode="bogus"`} {
-		t.Run(attribute, func(t *testing.T) {
+	for _, x := range []struct {
+		name, attribute string
+	}{
+		{"no mode", ``},
+		{"empty mode", `shadowrootmode=""`},
+		{"invalid mode", `shadowrootmode="bogus"`},
+	} {
+		t.Run(x.name, func(t *testing.T) {
 			assert.Equal(
 				t,
 				[]string{"foo", "baz"},
 				treeIDs(
 					t,
 					shadowIncludingTree,
-					fmt.Sprintf(`<div><template id="foo" %s><p id="bar"></p></template></div><p id="baz"></p>`, attribute),
+					fmt.Sprintf(`<div><template id="foo" %s><p id="bar"></p></template></div><p id="baz"></p>`, x.attribute),
 				),
 			)
 		})
