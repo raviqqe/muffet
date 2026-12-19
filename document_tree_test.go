@@ -24,7 +24,7 @@ func TestDocumentTreeYieldRoot(t *testing.T) {
 	n, err := html.Parse(strings.NewReader(""))
 	assert.Nil(t, err)
 
-	assert.Equal(t, n, slices.Collect(documentTree(n))[0])
+	assert.Same(t, n, slices.Collect(documentTree(n))[0])
 }
 
 func TestDocumentTreeSkipTemplateContents(t *testing.T) {
