@@ -89,6 +89,14 @@ func TestDocumentTreeEnterContentPatch(t *testing.T) {
 	}
 }
 
+func TestDocumentTreeEnterContentPatchWithoutMarker(t *testing.T) {
+	assert.Equal(
+		t,
+		[]string{"foo", "baz"},
+		treeIDs(t, documentTree, `<template id="foo" for="bar"><p id="baz"></p></template>`),
+	)
+}
+
 func TestDocumentTreeSkipTemplateContentsWithEmptyForAttribute(t *testing.T) {
 	assert.Equal(
 		t,
