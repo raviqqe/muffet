@@ -93,7 +93,6 @@ func TestShadowIncludingTreeEnterShadowRoot(t *testing.T) {
 				shadowIncludingTree,
 				fmt.Sprintf(`<div><template id="foo" shadowrootmode="%s"><p id="bar"></p></template></div><p id="baz"></p>`, mode),
 			),
-			mode,
 		)
 	}
 }
@@ -108,7 +107,6 @@ func TestShadowIncludingTreeSkipTemplateContents(t *testing.T) {
 				shadowIncludingTree,
 				fmt.Sprintf(`<div><template id="foo" %s><p id="bar"></p></template></div><p id="baz"></p>`, attribute),
 			),
-			attribute,
 		)
 	}
 }
