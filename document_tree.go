@@ -11,7 +11,6 @@ import (
 
 // documentTree returns a node and its descendants in tree order without template contents except content patches.
 // https://html.spec.whatwg.org/multipage/scripting.html#template-contents
-// https://html.spec.whatwg.org/multipage/scripting.html#prepare-content-patching
 func documentTree(n *html.Node) iter.Seq[*html.Node] {
 	return func(yield func(*html.Node) bool) {
 		walkTree(n, isContentPatch, yield)
@@ -57,6 +56,6 @@ func isDeclarativeShadowRoot(n *html.Node) bool {
 }
 
 func isContentPatch(n *html.Node) bool {
-	// https://html.spec.whatwg.org/multipage/scripting.html#attr-template-for
+	// https://html.spec.whatwg.org/multipage/scripting.html#prepare-content-patching
 	return scrape.Attr(n, "for") != "" && !isDeclarativeShadowRoot(n)
 }
