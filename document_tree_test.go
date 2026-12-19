@@ -24,7 +24,7 @@ func TestDocumentTreeYieldRoot(t *testing.T) {
 	n, err := html.Parse(strings.NewReader(""))
 	assert.Nil(t, err)
 
-	assert.Equal(t, n, slices.Collect(documentTree(n))[0])
+	assert.Same(t, n, slices.Collect(documentTree(n))[0])
 }
 
 func TestDocumentTreeSkipTemplateContents(t *testing.T) {
@@ -159,31 +159,39 @@ func TestDocumentTreeStopEarly(t *testing.T) {
 
 func TestShadowIncludingTreeEnterShadowRoot(t *testing.T) {
 	for _, mode := range []string{"open", "closed", "OPEN"} {
-		assert.Equal(
-			t,
-			[]string{"foo", "bar", "baz"},
-			treeIDs(
+		t.Run(mode, func(t *testing.T) {
+			assert.Equal(
 				t,
-				shadowIncludingTree,
-				fmt.Sprintf(`<div><template id="foo" shadowrootmode="%s"><p id="bar"></p></template></div><p id="baz"></p>`, mode),
-			),
-			mode,
-		)
+				[]string{"foo", "bar", "baz"},
+				treeIDs(
+					t,
+					shadowIncludingTree,
+					fmt.Sprintf(`<div><template id="foo" shadowrootmode="%s"><p id="bar"></p></template></div><p id="baz"></p>`, mode),
+				),
+			)
+		})
 	}
 }
 
 func TestShadowIncludingTreeSkipTemplateContents(t *testing.T) {
-	for _, attribute := range []string{``, `shadowrootmode=""`, `shadowrootmode="bogus"`} {
-		assert.Equal(
-			t,
-			[]string{"foo", "baz"},
-			treeIDs(
+	for _, x := range []struct {
+		name, attribute string
+	}{
+		{"no mode", ``},
+		{"empty mode", `shadowrootmode=""`},
+		{"invalid mode", `shadowrootmode="bogus"`},
+	} {
+		t.Run(x.name, func(t *testing.T) {
+			assert.Equal(
 				t,
-				shadowIncludingTree,
-				fmt.Sprintf(`<div><template id="foo" %s><p id="bar"></p></template></div><p id="baz"></p>`, attribute),
-			),
-			attribute,
-		)
+				[]string{"foo", "baz"},
+				treeIDs(
+					t,
+					shadowIncludingTree,
+					fmt.Sprintf(`<div><template id="foo" %s><p id="bar"></p></template></div><p id="baz"></p>`, x.attribute),
+				),
+			)
+		})
 	}
 }
 

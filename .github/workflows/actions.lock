@@ -21,14 +21,14 @@ workflows:
         - 'raviqqe/goreleaser-action@v1.0.2'
     '.github/workflows/security.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'github/codeql-action@v4.39.5'
+        - 'github/codeql-action@v4.39.7'
     '.github/workflows/test.yaml':
         - 'actions/checkout@v7.0.1'
         - 'codecov/codecov-action@v7.1.1'
         - 'docker/setup-buildx-action@v4.4.1'
         - 'golangci/golangci-lint-action@v9.3.0'
         - 'raviqqe/markdown-link-check@v1.0.5'
-        - 'streetsidesoftware/cspell-action@v9.3.0'
+        - 'streetsidesoftware/cspell-action@v10.0.0'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
@@ -94,9 +94,9 @@ dependencies:
         commit: 'sha1-99012661954931238ded8c8b007157a8430204e1'
         owner_id: 5429470
         repo_id: 288487894
-    'github/codeql-action@v4.39.5':
-        ref: 'v4.39.5'
-        commit: 'sha1-915412ff23e8b7659517e607487dbeae018f2934'
+    'github/codeql-action@v4.39.7':
+        ref: 'v4.39.7'
+        commit: 'sha1-536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
         owner_id: 9919
         repo_id: 259445878
     'golangci/golangci-lint-action@v9.3.0':
@@ -138,8 +138,8 @@ dependencies:
         repo_id: 629874716
         uses:
             - 'lycheeverse/lychee-action@8646ba30535128ac92d33dfc9133794bfdd9b411'
-    'streetsidesoftware/cspell-action@v9.3.0':
-        ref: 'v9.3.0'
-        commit: 'sha1-6775881c37fa4d293f36b318316d59d03c839b39'
+    'streetsidesoftware/cspell-action@v10.0.0':
+        ref: 'v10.0.0'
+        commit: 'sha1-8b9cb07fd664a567beafb195df6be8dd0e0aa510'
         owner_id: 50543896
         repo_id: 243818802
