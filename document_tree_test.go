@@ -92,10 +92,38 @@ func TestDocumentTreeSkipTemplateContentsWithEmptyForAttribute(t *testing.T) {
 }
 
 func TestDocumentTreeSkipShadowRootWithForAttribute(t *testing.T) {
+	for _, mode := range []string{"open", "closed", "OPEN"} {
+		t.Run(mode, func(t *testing.T) {
+			assert.Equal(
+				t,
+				[]string{"bar"},
+				treeIDs(
+					t,
+					documentTree,
+					fmt.Sprintf(`<div><?marker name="foo"><template id="bar" for="foo" shadowrootmode="%s"><p id="baz"></p></template></div>`, mode),
+				),
+			)
+		})
+	}
+}
+
+func TestDocumentTreeSkipContentPatchInTemplate(t *testing.T) {
 	assert.Equal(
 		t,
-		[]string{"bar"},
-		treeIDs(t, documentTree, `<div><?marker name="foo"><template id="bar" for="foo" shadowrootmode="open"><p id="baz"></p></template></div>`),
+		[]string{"foo"},
+		treeIDs(t, documentTree, `<template id="foo"><?marker name="bar"><template id="baz" for="bar"><p id="qux"></p></template></template>`),
+	)
+}
+
+func TestDocumentTreeSkipContentPatchInShadowRoot(t *testing.T) {
+	assert.Equal(
+		t,
+		[]string{"foo"},
+		treeIDs(
+			t,
+			documentTree,
+			`<div><template id="foo" shadowrootmode="open"><?marker name="bar"><template id="baz" for="bar"><p id="qux"></p></template></template></div>`,
+		),
 	)
 }
 
@@ -182,13 +210,29 @@ func TestShadowIncludingTreeEnterContentPatch(t *testing.T) {
 }
 
 func TestShadowIncludingTreeEnterShadowRootWithForAttribute(t *testing.T) {
+	for _, mode := range []string{"open", "closed", "OPEN"} {
+		t.Run(mode, func(t *testing.T) {
+			assert.Equal(
+				t,
+				[]string{"bar", "baz"},
+				treeIDs(
+					t,
+					shadowIncludingTree,
+					fmt.Sprintf(`<div><?marker name="foo"><template id="bar" for="foo" shadowrootmode="%s"><p id="baz"></p></template></div>`, mode),
+				),
+			)
+		})
+	}
+}
+
+func TestShadowIncludingTreeEnterContentPatchInShadowRoot(t *testing.T) {
 	assert.Equal(
 		t,
-		[]string{"bar", "baz"},
+		[]string{"foo", "baz", "qux"},
 		treeIDs(
 			t,
 			shadowIncludingTree,
-			`<div><?marker name="foo"><template id="bar" for="foo" shadowrootmode="open"><p id="baz"></p></template></div>`,
+			`<div><template id="foo" shadowrootmode="open"><?marker name="bar"><template id="baz" for="bar"><p id="qux"></p></template></template></div>`,
 		),
 	)
 }
