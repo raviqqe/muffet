@@ -33,7 +33,7 @@ func (p htmlPageParser) Parse(u *url.URL, typ string, body []byte) (page, error)
 
 	frs := map[string]struct{}{}
 
-	scrape.FindAllNested(n, func(n *html.Node) bool {
+	for n := range documentTree(n) {
 		if s := scrape.Attr(n, "id"); s != "" {
 			frs[s] = struct{}{}
 		}
@@ -42,9 +42,7 @@ func (p htmlPageParser) Parse(u *url.URL, typ string, body []byte) (page, error)
 		if s := scrape.Attr(n, "name"); s != "" && n.Namespace == "" && n.DataAtom == atom.A {
 			frs[s] = struct{}{}
 		}
-
-		return false
-	})
+	}
 
 	base := u
 
@@ -60,21 +58,10 @@ func (p htmlPageParser) Parse(u *url.URL, typ string, body []byte) (page, error)
 }
 
 func findBase(n *html.Node) (*html.Node, bool) {
-	if n.Namespace == "" {
-		switch n.DataAtom {
-		case atom.Base:
-			if slices.ContainsFunc(n.Attr, func(a html.Attribute) bool {
-				return a.Key == "href"
-			}) {
-				return n, true
-			}
-		case atom.Template:
-			return nil, false
-		}
-	}
-
-	for n := range n.ChildNodes() {
-		if n, ok := findBase(n); ok {
+	for n := range documentTree(n) {
+		if n.Namespace == "" && n.DataAtom == atom.Base && slices.ContainsFunc(n.Attr, func(a html.Attribute) bool {
+			return a.Key == "href"
+		}) {
 			return n, true
 		}
 	}

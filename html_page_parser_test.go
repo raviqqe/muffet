@@ -178,6 +178,28 @@ func TestHtmlPageParserIgnoreBaseTagInTemplate(t *testing.T) {
 	assert.Equal(t, map[string]error{"http://foo.com/foo/bar": nil}, p.Links())
 }
 
+func TestHtmlPageParserIgnoreBaseTagInShadowRoot(t *testing.T) {
+	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
+		parseURL(t, "http://foo.com"),
+		HTML_MIME_TYPE,
+		[]byte(`
+			<html>
+				<body>
+					<div>
+						<template shadowrootmode="open">
+							<base href="/baz/" />
+						</template>
+					</div>
+					<base href="/foo/" />
+					<a href="bar" />
+				</body>
+			</html>
+		`),
+	)
+	assert.Nil(t, err)
+	assert.Equal(t, map[string]error{"http://foo.com/foo/bar": nil}, p.Links())
+}
+
 func TestHtmlPageParserTrimBaseHref(t *testing.T) {
 	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
 		parseURL(t, "http://foo.com"),
@@ -314,6 +336,26 @@ func TestHtmlPageParserParseNameInForeignObject(t *testing.T) {
 	assert.Equal(t, map[string]struct{}{"foo": {}}, p.Fragments())
 }
 
+func TestHtmlPageParserParseIDOfTemplateTag(t *testing.T) {
+	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
+		parseURL(t, "http://foo.com"),
+		HTML_MIME_TYPE,
+		[]byte(`<template id="foo"></template>`),
+	)
+	assert.Nil(t, err)
+	assert.Equal(t, map[string]struct{}{"foo": {}}, p.Fragments())
+}
+
+func TestHtmlPageParserParseIDInTemplateInSVG(t *testing.T) {
+	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
+		parseURL(t, "http://foo.com"),
+		HTML_MIME_TYPE,
+		[]byte(`<svg><template><g id="foo" /></template></svg>`),
+	)
+	assert.Nil(t, err)
+	assert.Equal(t, map[string]struct{}{"foo": {}}, p.Fragments())
+}
+
 func TestHtmlPageParserIgnoreNameOfNonAnchorTag(t *testing.T) {
 	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
 		parseURL(t, "http://foo.com"),
@@ -339,6 +381,36 @@ func TestHtmlPageParserIgnoreNameInMathML(t *testing.T) {
 		parseURL(t, "http://foo.com"),
 		HTML_MIME_TYPE,
 		[]byte(`<math><a name="foo" /></math><a name="bar" />`),
+	)
+	assert.Nil(t, err)
+	assert.Equal(t, map[string]struct{}{"bar": {}}, p.Fragments())
+}
+
+func TestHtmlPageParserIgnoreIDInTemplate(t *testing.T) {
+	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
+		parseURL(t, "http://foo.com"),
+		HTML_MIME_TYPE,
+		[]byte(`<body><template><div><p id="foo"></p></div></template><p id="bar"></p></body>`),
+	)
+	assert.Nil(t, err)
+	assert.Equal(t, map[string]struct{}{"bar": {}}, p.Fragments())
+}
+
+func TestHtmlPageParserIgnoreNameInTemplate(t *testing.T) {
+	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
+		parseURL(t, "http://foo.com"),
+		HTML_MIME_TYPE,
+		[]byte(`<body><template><div><a name="foo"></a></div></template><a name="bar"></a></body>`),
+	)
+	assert.Nil(t, err)
+	assert.Equal(t, map[string]struct{}{"bar": {}}, p.Fragments())
+}
+
+func TestHtmlPageParserIgnoreIDInShadowRoot(t *testing.T) {
+	p, err := newHtmlPageParser(newTestLinkFinder()).Parse(
+		parseURL(t, "http://foo.com"),
+		HTML_MIME_TYPE,
+		[]byte(`<body><div><template shadowrootmode="open"><p id="foo"></p></template></div><p id="bar"></p></body>`),
 	)
 	assert.Nil(t, err)
 	assert.Equal(t, map[string]struct{}{"bar": {}}, p.Fragments())
