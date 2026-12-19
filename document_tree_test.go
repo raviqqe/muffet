@@ -68,26 +68,32 @@ func TestDocumentTreeSkipShadowRoot(t *testing.T) {
 }
 
 func TestDocumentTreeEnterContentPatch(t *testing.T) {
-	assert.Equal(
-		t,
-		[]string{"bar", "baz"},
-		treeIDs(t, documentTree, `<div><?marker name="foo"><template id="bar" for="foo"><p id="baz"></p></template></div>`),
-	)
-}
-
-func TestDocumentTreeEnterContentPatchWithInvalidShadowRootMode(t *testing.T) {
-	assert.Equal(
-		t,
-		[]string{"bar", "baz"},
-		treeIDs(t, documentTree, `<div><?marker name="foo"><template id="bar" for="foo" shadowrootmode="bogus"><p id="baz"></p></template></div>`),
-	)
+	for _, x := range []struct {
+		name, attribute string
+	}{
+		{"no mode", ``},
+		{"empty mode", `shadowrootmode=""`},
+		{"invalid mode", `shadowrootmode="bogus"`},
+	} {
+		t.Run(x.name, func(t *testing.T) {
+			assert.Equal(
+				t,
+				[]string{"bar", "baz"},
+				treeIDs(
+					t,
+					documentTree,
+					fmt.Sprintf(`<div><?marker name="foo"><template id="bar" for="foo" %s><p id="baz"></p></template></div>`, x.attribute),
+				),
+			)
+		})
+	}
 }
 
 func TestDocumentTreeSkipTemplateContentsWithEmptyForAttribute(t *testing.T) {
 	assert.Equal(
 		t,
-		[]string{"foo"},
-		treeIDs(t, documentTree, `<template id="foo" for=""><p id="bar"></p></template>`),
+		[]string{"bar"},
+		treeIDs(t, documentTree, `<div><?marker name="foo"><template id="bar" for=""><p id="baz"></p></template></div>`),
 	)
 }
 
