@@ -85,29 +85,33 @@ func TestDocumentTreeStopEarly(t *testing.T) {
 
 func TestShadowIncludingTreeEnterShadowRoot(t *testing.T) {
 	for _, mode := range []string{"open", "closed", "OPEN"} {
-		assert.Equal(
-			t,
-			[]string{"foo", "bar", "baz"},
-			treeIDs(
+		t.Run(mode, func(t *testing.T) {
+			assert.Equal(
 				t,
-				shadowIncludingTree,
-				fmt.Sprintf(`<div><template id="foo" shadowrootmode="%s"><p id="bar"></p></template></div><p id="baz"></p>`, mode),
-			),
-		)
+				[]string{"foo", "bar", "baz"},
+				treeIDs(
+					t,
+					shadowIncludingTree,
+					fmt.Sprintf(`<div><template id="foo" shadowrootmode="%s"><p id="bar"></p></template></div><p id="baz"></p>`, mode),
+				),
+			)
+		})
 	}
 }
 
 func TestShadowIncludingTreeSkipTemplateContents(t *testing.T) {
 	for _, attribute := range []string{``, `shadowrootmode=""`, `shadowrootmode="bogus"`} {
-		assert.Equal(
-			t,
-			[]string{"foo", "baz"},
-			treeIDs(
+		t.Run(attribute, func(t *testing.T) {
+			assert.Equal(
 				t,
-				shadowIncludingTree,
-				fmt.Sprintf(`<div><template id="foo" %s><p id="bar"></p></template></div><p id="baz"></p>`, attribute),
-			),
-		)
+				[]string{"foo", "baz"},
+				treeIDs(
+					t,
+					shadowIncludingTree,
+					fmt.Sprintf(`<div><template id="foo" %s><p id="bar"></p></template></div><p id="baz"></p>`, attribute),
+				),
+			)
+		})
 	}
 }
 
