@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: raviqqe/markdown-link-check@v1.0.5
+      - uses: raviqqe/muffy@v0.5.12
   test:
     needs:
       - go_test
