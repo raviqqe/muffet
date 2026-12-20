@@ -7,7 +7,7 @@
     "start": "astro dev",
     "build": "tools/usage.sh && astro build",
     "preview": "astro preview",
-    "lint": "biome ci",
+    "lint": "biome ci --error-on-warnings",
     "format": "biome format --write ."
   },
   "dependencies": {
