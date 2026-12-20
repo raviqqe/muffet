@@ -1,0 +1,25 @@
+[cache]
+persistent = true
+
+[sites.default]
+max_redirects = 8
+schemes = ["https"]
+statuses = [200]
+timeout = "30s"
+
+[sites.default.cache]
+max_age = "1w"
+
+[sites.default.headers]
+user-agent = "Muffy"
+
+[sites.default.retry]
+count = 3
+factor = 2
+interval = { initial = "500ms", cap = "10s" }
+statuses = [408, 500, 502, 503, 504]
+
+[sites.main]
+extend = "default"
+roots = ["README.md"]
+recurse = true
