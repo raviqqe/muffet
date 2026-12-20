@@ -27,9 +27,14 @@ workflows:
         - 'codecov/codecov-action@v7.1.1'
         - 'docker/setup-buildx-action@v4.4.1'
         - 'golangci/golangci-lint-action@v9.3.0'
-        - 'raviqqe/markdown-link-check@v1.0.5'
+        - 'raviqqe/muffy@v0.5.12'
         - 'streetsidesoftware/cspell-action@v10.0.0'
 dependencies:
+    'actions/cache@v6.1.0':
+        ref: 'v6.1.0'
+        commit: 'sha1-55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        owner_id: 44036562
+        repo_id: 215566462
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
@@ -109,11 +114,6 @@ dependencies:
         commit: 'sha1-e24998b8b67b290c2fa8b7c14fcfa7de2c5c9b8c'
         owner_id: 24697112
         repo_id: 209873006
-    'lycheeverse/lychee-action@8646ba30535128ac92d33dfc9133794bfdd9b411':
-        ref: 'v2.8.0'
-        commit: 'sha1-8646ba30535128ac92d33dfc9133794bfdd9b411'
-        owner_id: 74027027
-        repo_id: 320929718
     'peter-evans/dockerhub-description@v5.0.0':
         ref: 'v5.0.0'
         commit: 'sha1-1b9a80c056b620d92cedb9d9b5a223409c68ddfa'
@@ -131,13 +131,13 @@ dependencies:
         repo_id: 918199623
         uses:
             - 'goreleaser/goreleaser-action@e24998b8b67b290c2fa8b7c14fcfa7de2c5c9b8c'
-    'raviqqe/markdown-link-check@v1.0.5':
-        ref: 'v1.0.5'
-        commit: 'sha1-7cc7ee84bd8a34196095dc004324cd7c134c01f7'
+    'raviqqe/muffy@v0.5.12':
+        ref: 'v0.5.12'
+        commit: 'sha1-fd5d831655a595eeae114a9178e8f04af4bd286a'
         owner_id: 9584358
-        repo_id: 629874716
+        repo_id: 972941557
         uses:
-            - 'lycheeverse/lychee-action@8646ba30535128ac92d33dfc9133794bfdd9b411'
+            - 'actions/cache@v6.1.0'
     'streetsidesoftware/cspell-action@v10.0.0':
         ref: 'v10.0.0'
         commit: 'sha1-8b9cb07fd664a567beafb195df6be8dd0e0aa510'
