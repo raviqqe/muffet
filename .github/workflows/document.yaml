@@ -22,7 +22,7 @@ jobs:
       - uses: $/.github/actions/setup
       - run: node --run build
       - uses: actions/configure-pages@v6.0.0
-      - uses: actions/upload-pages-artifact@v5.0.0
+      - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: doc/dist
       - uses: actions/deploy-pages@v5.0.1
