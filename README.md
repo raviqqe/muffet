@@ -9,6 +9,8 @@
 
 Muffet is a website link checker which scrapes and inspects all pages in a website recursively.
 
+> Need markup validation, link checks of local Markdown files, or an official GitHub Action? Try [Muffy](https://github.com/raviqqe/muffy), the static website validator by the author of Muffet.
+
 ## Features
 
 - Massive speed
