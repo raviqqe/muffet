@@ -49,8 +49,8 @@ jobs:
     needs: docker_release
     permissions:
       contents: read
-    environment: ${{ github.ref == 'refs/heads/main' && 'release' || '' }}
     runs-on: ubuntu-latest
+    environment: ${{ github.ref == 'refs/heads/main' && 'release' || '' }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: docker/login-action@v4.8.0
