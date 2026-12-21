@@ -21,7 +21,7 @@
     "@raviqqe/biome-config": "^2.0.29",
     "@types/node": "^26.6.12",
     "sharp": "^0.35.6",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "engines": {
     "node": "^26.15.1"
