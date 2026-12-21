@@ -6,6 +6,8 @@ on:
   pull_request:
 jobs:
   go_release:
+    permissions:
+      contents: write
     outputs:
       version: ${{ steps.tag.outputs.version }}
     runs-on: ubuntu-latest
