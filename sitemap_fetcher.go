@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"net/url"
+	"strings"
 
 	sitemap "github.com/oxffaa/gopher-parse-sitemap"
 )
@@ -33,7 +34,7 @@ func (f *sitemapFetcher) Fetch(uu *url.URL) (map[string]struct{}, error) {
 	}
 
 	err = sitemap.Parse(bytes.NewReader(bs), func(e sitemap.Entry) error {
-		us[e.GetLocation()] = struct{}{}
+		us[strings.TrimSpace(e.GetLocation())] = struct{}{}
 
 		return nil
 	})
