@@ -15,4 +15,4 @@ runs:
         node-version-file: doc/package.json
     - run: pnpm i --frozen-lockfile
       working-directory: doc
-      shell: bash
+      shell: sh
