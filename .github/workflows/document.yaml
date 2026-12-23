@@ -6,13 +6,14 @@ on:
   pull_request:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: document-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   web_build:
+    permissions:
+      contents: read
+      pages: read
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -25,8 +26,18 @@ jobs:
       - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: doc/dist
+  pages:
+    needs: web_build
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      id-token: write
+      pages: write
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: https://raviqqe.com/muffet/
+    steps:
       - uses: actions/deploy-pages@v5.0.1
-        if: github.ref == 'refs/heads/main'
   web_lint:
     runs-on: ubuntu-latest
     defaults:
@@ -49,9 +60,10 @@ jobs:
   document:
     needs:
       - web_build
+      - pages
       - web_lint
       - web_test
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - run: for result in ${{ join(needs.*.result, ' ') }}; do [ $result = success ]; done
+      - run: for result in ${{ join(needs.*.result, ' ') }}; do [ $result = success -o $result = skipped ]; done
