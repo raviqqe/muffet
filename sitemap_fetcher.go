@@ -33,7 +33,14 @@ func (f *sitemapFetcher) Fetch(uu *url.URL) (map[string]struct{}, error) {
 	}
 
 	err = sitemap.Parse(bytes.NewReader(bs), func(e sitemap.Entry) error {
-		us[e.GetLocation()] = struct{}{}
+		u, err := url.Parse(e.GetLocation())
+		if err != nil {
+			// Invalid URLs never match pages.
+			return nil
+		}
+
+		// Page URLs have encoded queries.
+		us[encodeQuery(u).String()] = struct{}{}
 
 		return nil
 	})
