@@ -21,7 +21,7 @@ workflows:
         - 'codecov/codecov-action@v7.1.1'
         - 'docker/setup-buildx-action@v4.4.1'
         - 'golangci/golangci-lint-action@v10.0.0'
-        - 'raviqqe/muffy@v0.5.13'
+        - 'raviqqe/muffy@v0.5.15'
         - 'streetsidesoftware/cspell-action@v10.0.0'
 dependencies:
     'actions/cache@v6.1.0':
@@ -110,9 +110,9 @@ dependencies:
         repo_id: 918199623
         uses:
             - 'goreleaser/goreleaser-action@e24998b8b67b290c2fa8b7c14fcfa7de2c5c9b8c'
-    'raviqqe/muffy@v0.5.13':
-        ref: 'v0.5.13'
-        commit: 'sha1-0649d3053c06874e3560ccf128732d4fc629aeff'
+    'raviqqe/muffy@v0.5.15':
+        ref: 'v0.5.15'
+        commit: 'sha1-113f86283c704ec6e906d0b2c9868501a4fe397d'
         owner_id: 9584358
         repo_id: 972941557
         uses:
