@@ -70,7 +70,7 @@ jobs:
           META_JSON: ${{ needs.docker_release.outputs.meta-json }}
         if: github.ref == 'refs/heads/main'
       # spell-checker: disable-next-line
-      - uses: peter-evans/dockerhub-description@v5.0.0
+      - uses: peter-evans/dockerhub-description@v5.0.1
         with:
           username: ${{ secrets.DOCKER_USER }}
           password: ${{ secrets.DOCKER_TOKEN }}

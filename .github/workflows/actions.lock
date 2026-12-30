@@ -14,7 +14,7 @@ workflows:
     '.github/workflows/release.yaml':
         - 'actions/checkout@v7.0.1'
         - 'docker/login-action@v4.8.0'
-        - 'peter-evans/dockerhub-description@v5.0.0'
+        - 'peter-evans/dockerhub-description@v5.0.1'
         - 'raviqqe/goreleaser-action@v1.0.2'
     '.github/workflows/test.yaml':
         - 'actions/checkout@v7.0.1'
@@ -93,9 +93,9 @@ dependencies:
         commit: 'sha1-e24998b8b67b290c2fa8b7c14fcfa7de2c5c9b8c'
         owner_id: 24697112
         repo_id: 209873006
-    'peter-evans/dockerhub-description@v5.0.0':
-        ref: 'v5.0.0'
-        commit: 'sha1-1b9a80c056b620d92cedb9d9b5a223409c68ddfa'
+    'peter-evans/dockerhub-description@v5.0.1':
+        ref: 'v5.0.1'
+        commit: 'sha1-19aa72802ae6730a0c3106ae5a7927a91d2177d4'
         owner_id: 18365890
         repo_id: 193685475
     'pnpm/action-setup@v5.0.0':
