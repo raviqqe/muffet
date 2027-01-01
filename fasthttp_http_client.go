@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"net/http"
 	"net/url"
 	"strings"
@@ -21,7 +22,7 @@ func newFasthttpHttpClient(c *fasthttp.Client, timeout time.Duration, header htt
 
 func (c *fasthttpHttpClient) Get(u *url.URL, header http.Header) (httpResponse, error) {
 	req, res := fasthttp.Request{}, fasthttp.Response{}
-	req.SetRequestURI(u.String())
+	req.SetRequestURI(encodeQuery(u).String())
 	req.SetConnectionClose()
 
 	for k, vs := range c.header {
@@ -47,6 +48,25 @@ func (c *fasthttpHttpClient) Get(u *url.URL, header http.Header) (httpResponse, 
 	}
 
 	return newFasthttpHttpResponse(req.URI(), &res), nil
+}
+
+// encodeQuery returns a URL with its query percent-encoded like browsers because `url.URL` keeps queries as they are.
+// https://url.spec.whatwg.org/#query-state
+func encodeQuery(u *url.URL) *url.URL {
+	b := strings.Builder{}
+
+	for _, c := range []byte(u.RawQuery) {
+		if c <= ' ' || c > '~' || strings.IndexByte("\"#<>'", c) >= 0 {
+			fmt.Fprintf(&b, "%%%02X", c)
+		} else {
+			b.WriteByte(c)
+		}
+	}
+
+	v := *u
+	v.RawQuery = b.String()
+
+	return &v
 }
 
 func includeHeader(h http.Header, k string) bool {
