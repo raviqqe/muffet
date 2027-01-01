@@ -74,3 +74,25 @@ func TestSitemapFetcherFailToParseSitemap(t *testing.T) {
 
 	cupaloy.SnapshotT(t, err.Error())
 }
+
+func TestSitemapFetcherTrimSpacesInLink(t *testing.T) {
+	sm, err := newSitemapFetcher(
+		newFakeHttpClient(
+			func(u *url.URL) (*fakeHttpResponse, error) {
+				return newFakeXmlResponse(u.String(), `
+					<?xml version="1.0" encoding="UTF-8"?>
+					<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+						<url>
+							<loc>
+								http://foo.com/bar
+							</loc>
+						</url>
+					</urlset>
+				`), nil
+			},
+		),
+	).Fetch(parseURL(t, "http://foo.com"))
+
+	assert.Nil(t, err)
+	assert.Equal(t, map[string]struct{}{"http://foo.com/bar": {}}, sm)
+}

@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"net/url"
+	"strings"
 
 	sitemap "github.com/oxffaa/gopher-parse-sitemap"
 )
@@ -22,10 +23,16 @@ func (p *sitemapPageParser) Parse(u *url.URL, typ string, bs []byte) (page, erro
 
 	ls := map[string]error{}
 	c := func(e interface{ GetLocation() string }) error {
-		u, err := url.Parse(e.GetLocation())
+		s := strings.TrimSpace(e.GetLocation())
+
+		u, err := url.Parse(s)
+		if err != nil {
+			ls[s] = err
+			return nil
+		}
 
 		if p.linkFilterer.IsValid(u) {
-			ls[u.String()] = err
+			ls[u.String()] = nil
 		}
 
 		return nil
