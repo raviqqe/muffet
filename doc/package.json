@@ -13,7 +13,7 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
     "@astrojs/starlight": "^0.43.4",
-    "astro": "^7.5.3",
+    "astro": "^7.5.4",
     "es-toolkit": "^1.54.0"
   },
   "devDependencies": {
